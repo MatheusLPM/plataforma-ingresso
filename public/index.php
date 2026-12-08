@@ -1,5 +1,4 @@
 <?php
-ini_set('display_errors', '0');
 
 try {
     require_once __DIR__ . '/../src/Resposta.php';
