@@ -13,12 +13,12 @@ class Resposta
     public function responder(string $caminho, string $versao): array
     {
         if ($caminho === '/') {
-            return ['status' => self::STATUS_OK, 'corpo' => 'pagina inicial'];
+            return ['status' => self::STATUS_OK, 'tipo' => 'text/html', 'corpo' => 'pagina inicial'];
         }
     
         if ($caminho === '/saude') {
-            return ['status' => self::STATUS_OK, 'corpo' => json_encode(['status' => 'ok', 'versao' => $versao], JSON_THROW_ON_ERROR)];
+            return ['status' => self::STATUS_OK, 'tipo' => 'application/json', 'corpo' => json_encode(['status' => 'ok', 'versao' => $versao], JSON_THROW_ON_ERROR)];
         }
-        return ['status' => self::STATUS_NOT_FOUND, 'corpo' => 'pagina nao encontrada'];
+        return ['status' => self::STATUS_NOT_FOUND, 'tipo' => 'text/html', 'corpo' => 'pagina nao encontrada'];
     }
 }
