@@ -1,8 +1,9 @@
 <?php
+declare(strict_types=1);
+namespace Ingressos\Testes\Compartilhado\Infraestrutura;
 
 use PHPUnit\Framework\TestCase;
-use Src\Resposta;
-require_once __DIR__ . '/../src/Resposta.php';
+use Ingressos\Compartilhado\Infraestrutura\Resposta;
 
 class RespostaTest extends TestCase
 {
