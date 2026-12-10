@@ -15,6 +15,6 @@ readonly class MostrarSessao
     {
         $sessao = $this->eventos->sessao($sessaoId) ?? throw new SessaoNaoEncontrada("Sessao {$sessaoId} nao encontrada");
 
-        return new SessaoDetalhada($sessao->data, $sessao->status, $sessao->setores);
+        return SessaoDetalhada::criarAPartirDe($sessao);
     }
 }

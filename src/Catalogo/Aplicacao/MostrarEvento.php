@@ -15,11 +15,6 @@ readonly class MostrarEvento
     {
         $evento = $this->eventos->buscar($id) ?? throw new EventoNaoEncontrado("Evento {$id} nao encontrado");
 
-        $sessoes = [];
-        foreach ($evento->sessoes as $sessao) {
-            $sessoes[] = new SessaoDetalhada($sessao->data, $sessao->status, $sessao->setores);
-        }
-
-        return new EventoDetalhado($evento->nome, $evento->local, $sessoes);
+        return EventoDetalhado::criarAPartirDe($evento);
     }
 }

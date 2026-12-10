@@ -14,11 +14,7 @@ readonly class ListarEventos
     {
         $eventos = [];
         foreach ($this->eventos->todos() as $evento) {
-            $sessoes = [];
-            foreach ($evento->sessoes as $sessao) {
-                $sessoes[] = new SessaoDetalhada($sessao->data, $sessao->status, $sessao->setores);
-            }
-            $eventos[] = new EventoDetalhado($evento->nome, $evento->local, $sessoes);
+            $eventos[] = EventoDetalhado::criarAPartirDe($evento);
         }
 
         return new ListaDeEventos($eventos);
