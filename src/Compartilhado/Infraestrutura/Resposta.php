@@ -13,6 +13,11 @@ final readonly class Resposta
         public string $corpo,
     ) {}
 
+    public static function html(string $corpo, int $status = 200): self
+    {
+        return new self($status, ['Content-Type' => 'text/html; charset=utf-8'], $corpo);
+    }
+
     public function send(): void
     {
         http_response_code($this->status);
