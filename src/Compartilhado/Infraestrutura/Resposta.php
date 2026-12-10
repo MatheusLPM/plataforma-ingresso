@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace Ingressos\Compartilhado\Infraestrutura;
 
-class Resposta
+final readonly class Resposta
 {
-    private const int STATUS_OK = 200;
-    private const int STATUS_NOT_FOUND = 404;
+    /** @param array<string, string> $cabecalhos */
+    public function __construct(
+        public int $status,
+        public array $cabecalhos,
+        public string $corpo,
+    ) {}
 
-    /** @return array{status: int, tipo: string, corpo: string} */
-    public function responder(string $caminho, string $versao): array
+    public function send(): void
     {
-        if ($caminho === '/') {
-            return ['status' => self::STATUS_OK, 'tipo' => 'text/html', 'corpo' => 'pagina inicial'];
+        http_response_code($this->status);
+        foreach ($this->cabecalhos as $nome => $valor) {
+            header("{$nome}: {$valor}");
         }
-    
-        if ($caminho === '/saude') {
-            return ['status' => self::STATUS_OK, 'tipo' => 'application/json', 'corpo' => json_encode(['status' => 'ok', 'versao' => $versao], JSON_THROW_ON_ERROR)];
-        }
-        return ['status' => self::STATUS_NOT_FOUND, 'tipo' => 'text/html', 'corpo' => 'pagina nao encontrada'];
+        echo $this->corpo;
     }
 }

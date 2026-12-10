@@ -1,19 +1,16 @@
 <?php
+
 declare(strict_types=1);
-require __DIR__ . '/../vendor/autoload.php';
 
-use Ingressos\Compartilhado\Infraestrutura\Resposta;
+use Ingressos\Compartilhado\Infraestrutura\Request;
 
-try {
-    $caminho = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-    $resposta = new Resposta();
-    $resultado = $resposta->responder($caminho, getenv('APP_VERSAO') ?: 'dev');
-    header('Content-Type: application/json');
-    http_response_code($resultado['status']);
-    echo $resultado['corpo'];
-} catch (Throwable $e) {
-    error_log((string) $e);
-    http_response_code(500);
-    echo 'Erro interno do servidor';
-    exit;
-}
+require_once __DIR__ . '/../config/bootstrap.php';
+
+$kernel = createKernel(
+    getenv('APP_VERSAO') ?: 'desconhecida',
+    static function (Throwable $exception): void {
+        error_log((string) $exception);
+    },
+);
+
+$kernel->handle(Request::capture($_SERVER))->send();
