@@ -6,14 +6,14 @@ namespace Ingressos\Compartilhado\Infraestrutura;
 
 final class Roteador
 {
-    /** @var list<array{metodo: string, padrao: string, controller: string, action: string}> */
-    protected array $rotas = [];
+    /** @var list<array{metodo: string, segmentos: list<string>, controller: string, action: string}> */
+    private array $rotas = [];
 
     public function adicionarRota(string $uri, string $metodo, string $controller, string $action): void
     {
         $this->rotas[] = [
             'metodo' => strtoupper($metodo),
-            'padrao' => $this->normalizarRota($uri),
+            'segmentos' => $this->segmentos($uri),
             'controller' => $controller,
             'action' => $action,
         ];
@@ -22,12 +22,12 @@ final class Roteador
     /** @return array{status: int, controller: string, action: string, request: Request, metodosPermitidos: list<string>} */
     public function dispatch(Request $request): array
     {
-        $uri = $this->normalizarCaminho($request->uri());
+        $caminho = $this->segmentos($request->uri());
         $metodo = strtoupper($request->metodo());
         $metodosPermitidos = [];
 
         foreach ($this->rotas as $rota) {
-            $parametros = $this->combinarRota($uri, $rota['padrao']);
+            $parametros = $this->combinarRota($caminho, $rota['segmentos']);
             if ($parametros === null) {
                 continue;
             }
@@ -55,38 +55,58 @@ final class Roteador
         ];
     }
 
-    /** @return array<string, string>|null */
-    private function combinarRota(string $uri, string $padrao): ?array
+    /**
+     * @param list<string> $caminho
+     * @param list<string> $rota
+     * @return array<string, string>|null
+     */
+    private function combinarRota(array $caminho, array $rota): ?array
     {
-        if (preg_match($padrao, $uri, $matches) !== 1) {
+        if (count($caminho) !== count($rota)) {
             return null;
         }
 
         $parametros = [];
-        foreach ($matches as $nome => $valor) {
-            if (is_string($nome)) {
-                $parametros[$nome] = rawurldecode($valor);
+        foreach ($rota as $posicao => $pedacoDaRota) {
+            $pedacoDoCaminho = $caminho[$posicao];
+
+            if (str_starts_with($pedacoDaRota, '{') && str_ends_with($pedacoDaRota, '}')) {
+                if (!ctype_digit($pedacoDoCaminho)) {
+                    return null;
+                }
+                $nome = substr($pedacoDaRota, 1, -1);
+                $parametros[$nome] = $pedacoDoCaminho;
+                continue;
+            }
+
+            if ($pedacoDaRota !== $pedacoDoCaminho) {
+                return null;
             }
         }
 
         return $parametros;
     }
 
-    private function normalizarRota(string $uri): string
+    /**
+     * @return list<string>
+     */
+    private function segmentos(string $uri): array
     {
-        $padrao = preg_replace(
-            ['#\{(\w+):([^}]+)\}#', '#\{(\w+)\}#'],
-            ['(?P<$1>$2)', '(?P<$1>[^/]+)'],
-            $this->normalizarCaminho($uri)
-        ) ?? throw new \LogicException("Rota inválida: {$uri}");
+        $caminho = parse_url($uri, PHP_URL_PATH);
+        if (!is_string($caminho)) {
+            return [];
+        }
 
-        return '#^' . $padrao . '$#';
-    }
+        $caminho = trim($caminho, '/');
+        if ($caminho === '') {
+            return [];
+        }
 
-    private function normalizarCaminho(string $uri): string
-    {
-        $semBarraFinal = rtrim($uri, '/');
+        $segmentos = [];
+        foreach (explode('/', $caminho) as $pedaco) {
+            $segmentos[] = rawurldecode($pedaco);
+        }
 
-        return $semBarraFinal === '' ? '/' : $semBarraFinal;
+        return $segmentos;
     }
 }

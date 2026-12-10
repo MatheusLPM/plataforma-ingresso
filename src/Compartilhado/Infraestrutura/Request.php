@@ -1,5 +1,7 @@
 <?php
+
 declare(strict_types=1);
+
 namespace Ingressos\Compartilhado\Infraestrutura;
 
 final readonly class Request
@@ -16,7 +18,10 @@ final readonly class Request
     {
         $uri = $server['REQUEST_URI'] ?? '/';
         $metodo = $server['REQUEST_METHOD'] ?? 'GET';
-        $caminho = is_string($uri) ? parse_url($uri, PHP_URL_PATH) : null;
+        $caminho = null;
+        if (is_string($uri)) {
+            $caminho = parse_url($uri, PHP_URL_PATH);
+        }
 
         return new self(
             is_string($metodo) ? $metodo : 'GET',
@@ -40,12 +45,22 @@ final readonly class Request
 
     public function corpo(?string $chave = null): mixed
     {
-        $bruto = file_get_contents('php://input');
-        $corpo = is_string($bruto) && $bruto !== '' ? json_decode($bruto, true) : null;
+        $corpoBruto = file_get_contents('php://input');
+
+        $corpo = null;
+        if (is_string($corpoBruto) && $corpoBruto !== '') {
+            $corpo = json_decode($corpoBruto, true);
+        }
+
         if ($chave === null) {
             return $corpo;
         }
-        return is_array($corpo) ? ($corpo[$chave] ?? null) : null;
+
+        if (!is_array($corpo)) {
+            return null;
+        }
+
+        return $corpo[$chave] ?? null;
     }
 
     public function cabecalho(?string $chave = null): mixed

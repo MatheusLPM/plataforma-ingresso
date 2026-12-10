@@ -5,6 +5,7 @@ parameters:
         - src
         - tests
         - config
+        - public
 
     excludePaths:
         analyseAndScan:

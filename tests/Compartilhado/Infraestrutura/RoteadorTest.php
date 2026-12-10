@@ -15,7 +15,7 @@ class RoteadorTest extends TestCase
     {
         $roteador = new Roteador();
         $roteador->adicionarRota('/eventos', 'GET', \stdClass::class, 'listar');
-        $roteador->adicionarRota('/eventos/{id:\d+}', 'GET', \stdClass::class, 'exibir');
+        $roteador->adicionarRota('/eventos/{id}', 'GET', \stdClass::class, 'exibir');
 
         return $roteador->dispatch(new Request($metodo, $uri));
     }
@@ -48,5 +48,13 @@ class RoteadorTest extends TestCase
 
         $this->assertSame(405, $resultado['status']);
         $this->assertSame(['GET'], $resultado['metodosPermitidos']);
+    }
+
+    public function testQueryStringEBarraFinalNaoAtrapalham(): void
+    {
+        $resultado = $this->resolver('GET', '/eventos/42/?pagina=2');
+
+        $this->assertSame(200, $resultado['status']);
+        $this->assertSame('42', $resultado['request']->rotaParametro('id'));
     }
 }
