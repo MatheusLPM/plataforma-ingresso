@@ -1,0 +1,12 @@
+parameters:
+    level: max
+
+    paths:
+        - src
+        - tests
+        - config
+        - public
+
+    excludePaths:
+        analyseAndScan:
+            - vendor
